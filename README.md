@@ -22,7 +22,7 @@ A private AI companion that runs on your own Windows laptop.
 - [Ollama](https://ollama.com)
 - [VOICEVOX](https://voicevox.hiroshiba.jp)
 - Microsoft Edge (Brave is optional)
-- The `mika_3d_files` folder, a `mika.vrm` model and `speaker.onnx`
+- The `mika_3d_files` folder, a `mika.vrm` model and `speaker.onnx` (download it from Releases and put it next to `mika3d.py`)
 
 ## Setup
 
