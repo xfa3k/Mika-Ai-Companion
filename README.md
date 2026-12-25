@@ -46,6 +46,14 @@ Save your voice once. Speak six short sentences when asked.
 
 The first run downloads the speech-to-text model, so it needs the internet.
 
+## Copyright
+
+© 2026 xfa3k. The Mika avatar (mika.vrm) and character art are mine.
+Please ask me before using, copying or sharing them.
+To ask, open an Issue on this repository.
+
+The files in mika_3d_files/web/lib belong to their authors and keep their own licences.
+
 ## Start
 
 Double-click `Mika.bat`.
