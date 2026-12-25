@@ -52,6 +52,8 @@ The first run downloads the speech-to-text model, so it needs the internet.
 Please ask me before using, copying or sharing them.
 To ask, open an Issue on this repository.
 
+The MIT licence covers the code only, not the avatar or character art.
+
 The files in mika_3d_files/web/lib belong to their authors and keep their own licences.
 
 ## Start
