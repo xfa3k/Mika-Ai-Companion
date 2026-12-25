@@ -57,6 +57,16 @@ mika.PERSONALITY = (
     "your own thought. Never guilt-trip me, and be happy when I spend time with other people. "
     "Do not invent things I never said."
 )
+UNLOCKED = os.environ.get("MIKA_UNLOCKED") == "1"   # the password was typed at start
+
+
+def owner_name():
+    try:
+        return json.loads((FOLDER / "owner.json").read_text(encoding="utf-8"))["name"]
+    except (OSError, ValueError, KeyError):
+        return ""
+
+
 client = mika.ollama.Client(host="http://127.0.0.1:11434")
 history, vectors = [], {}
 lock = threading.Lock()
@@ -331,6 +341,8 @@ def think(text, out, image=None, auto=False):
             mika.save(msg)
             history.append(msg)
         system = mika.system_prompt(last) + TAGS + RULES + mood_note()
+        if owner_name():
+            system += f" My name is {owner_name()}."
         system += (f" It is now {time.strftime('%A %I:%M %p')}. Think about my situation like a real person:"
                    " notice the time and how I seem. If it is after 11 PM, you are sleepy and gently tell me to sleep.")
         if not auto and random.random() < 0.04:
@@ -528,13 +540,15 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(json.dumps({"me": me}).encode(), "application/json")
         if self.path == "/listen":
             heard, guest = listen()
+            other = guest                # the voice did not match
+            guest = guest and not UNLOCKED
             if heard and guest:
                 add_report("a stranger", heard)
                 verified, owner_text = 0.0, None     # a guest is here: lock
             elif heard:
                 verified, owner_text = time.time(), heard
                 guest_history.clear()
-            return self.send(json.dumps({"text": heard, "guest": guest}).encode(), "application/json")
+            return self.send(json.dumps({"text": heard, "guest": guest, "other": other}).encode(), "application/json")
         if self.path == "/grump":
             feel("Angry", -6, 20)
             try:
@@ -564,8 +578,8 @@ class Handler(BaseHTTPRequestHandler):
         in_chess = bool(data.get("chess"))
         # Only my voice counts. Typed words are always treated as a guest.
         auto, menu = bool(data.get("auto")), bool(data.get("menu"))
-        spoken = not auto and not menu and data["text"] == owner_text
-        owner = spoken or ((auto or menu) and time.time() - verified < 300)
+        spoken = not auto and not menu and (UNLOCKED or data["text"] == owner_text)
+        owner = spoken or ((auto or menu) and (UNLOCKED or time.time() - verified < 300))
         if spoken:
             owner_text = None
             screen_command(data["text"])
@@ -1298,8 +1312,8 @@ async function talk() {
       $('status').textContent = 'Listening...';
       const had = typed;
       const mark = spoken, herTurn = playing;
-      const {text, guest} = await (await post('/listen', {})).json();
-      if (guest && (herTurn || mark !== spoken)) continue;     // that was probably her own voice
+      const {text, guest, other} = await (await post('/listen', {})).json();
+      if (other && (herTurn || mark !== spoken)) continue;     // that was probably her own voice
       if (text) stopRing();
       if (playing || typing) { await sleep(300); continue; }
       if (!text) { await sleep(2000); continue; }
