@@ -1,0 +1,10 @@
+memory*.jsonl
+my_voice.json
+mika_voice.wav
+last_reply.wav
+talking.flag
+dates.json
+reports.json
+micenv/
+voiceenv/
+__pycache__/
