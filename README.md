@@ -38,11 +38,8 @@ py -3.11 -m venv micenv
 
 ## Make yourself the owner
 
-Save your voice once. Speak six short sentences when asked.
-
-```
-.\micenv\Scripts\python ears.py enroll
-```
+Double-click Mika.bat. She asks your name, then voice, password or both.
+To start over, delete owner.json and my_voice.json.
 
 The first run downloads the speech-to-text model, so it needs the internet.
 
